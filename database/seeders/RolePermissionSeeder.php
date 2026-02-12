@@ -16,7 +16,7 @@ class RolePermissionSeeder extends Seeder
         // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Create Permissions
+        // Create Permissions for both guards
         $permissions = [
             'manage users',
             'manage settings',
@@ -32,65 +32,68 @@ class RolePermissionSeeder extends Seeder
             'manage payouts',
             'manage wallet',
             'view financial reports',
+            'view final reports',
             'view analytics',
             'access user dashboard',
             'access distributor dashboard',
             'place orders',
         ];
 
-        foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'api']);
+        foreach (['api', 'web'] as $guard) {
+            foreach ($permissions as $permission) {
+                Permission::firstOrCreate(['name' => $permission, 'guard_name' => $guard]);
+            }
+
+            // super admin
+            Role::firstOrCreate(['name' => 'super admin', 'guard_name' => $guard])->givePermissionTo(Permission::where('guard_name', $guard)->get());
+
+            // admin
+            Role::firstOrCreate(['name' => 'admin', 'guard_name' => $guard])->givePermissionTo([
+                'manage categories',
+                'manage products',
+                'manage inventory',
+                'manage orders',
+                'manage reviews',
+                'manage coupons',
+                'manage attributes',
+                'manage locations',
+                'view analytics',
+            ]);
+
+            // operator
+            Role::firstOrCreate(['name' => 'operator', 'guard_name' => $guard])->givePermissionTo([
+                'manage orders',
+                'manage reviews',
+                'manage inventory',
+            ]);
+
+            // product_manager
+            Role::firstOrCreate(['name' => 'product_manager', 'guard_name' => $guard])->givePermissionTo([
+                'manage categories',
+                'manage products',
+                'manage attributes',
+            ]);
+
+            // accountant
+            Role::firstOrCreate(['name' => 'accountant', 'guard_name' => $guard])->givePermissionTo([
+                'manage payouts',
+                'view financial reports',
+                'manage wallet',
+            ]);
+
+            // distributor
+            Role::firstOrCreate(['name' => 'distributor', 'guard_name' => $guard])->givePermissionTo([
+                'place orders',
+                'manage bank accounts',
+                'access distributor dashboard',
+                'view final reports',
+            ]);
+
+            // customer
+            Role::firstOrCreate(['name' => 'customer', 'guard_name' => $guard])->givePermissionTo([
+                'place orders',
+                'access user dashboard',
+            ]);
         }
-
-        // Super Admin
-        Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'api'])->givePermissionTo(Permission::all());
-
-        // Admin
-        Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'api'])->givePermissionTo([
-            'manage categories',
-            'manage products',
-            'manage inventory',
-            'manage orders',
-            'manage reviews',
-            'manage coupons',
-            'manage attributes',
-            'manage locations',
-            'view analytics',
-        ]);
-
-        // Operator
-        Role::firstOrCreate(['name' => 'Operator', 'guard_name' => 'api'])->givePermissionTo([
-            'manage orders',
-            'manage reviews',
-            'manage inventory',
-        ]);
-
-        // Product Manager
-        Role::firstOrCreate(['name' => 'Product Manager', 'guard_name' => 'api'])->givePermissionTo([
-            'manage categories',
-            'manage products',
-            'manage attributes',
-        ]);
-
-        // Accountant
-        Role::firstOrCreate(['name' => 'Accountant', 'guard_name' => 'api'])->givePermissionTo([
-            'manage payouts',
-            'view financial reports',
-            'manage wallet',
-        ]);
-
-        // Distributor
-        Role::firstOrCreate(['name' => 'Distributor', 'guard_name' => 'api'])->givePermissionTo([
-            'place orders',
-            'manage bank accounts',
-            'access distributor dashboard',
-            'view final reports', // for their own data
-        ]);
-
-        // Customer
-        Role::firstOrCreate(['name' => 'Customer', 'guard_name' => 'api'])->givePermissionTo([
-            'place orders',
-            'access user dashboard',
-        ]);
     }
 }

@@ -15,4 +15,9 @@ class BankAccountRepository extends BaseRepository implements BankAccountReposit
   {
     return $this->model->where('user_id', $userId)->get();
   }
+
+  public function getById($id)
+  {
+    return $this->find($id);
+  }
 }

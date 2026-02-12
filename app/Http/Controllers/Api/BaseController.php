@@ -11,6 +11,7 @@ class BaseController extends Controller
   protected function successResponse($data, $message = null, $code = Response::HTTP_OK): JsonResponse
   {
     return response()->json([
+      'success' => true,
       'status' => 'Success',
       'message' => $message,
       'data' => $data
@@ -20,6 +21,7 @@ class BaseController extends Controller
   protected function errorResponse($message, $code, $errors = null): JsonResponse
   {
     return response()->json([
+      'success' => false,
       'status' => 'Error',
       'message' => $message,
       'errors' => $errors

@@ -17,8 +17,8 @@ class UserService extends BaseService
     $data['password'] = Hash::make($data['password']);
     $user = $this->repository->create($data);
 
-    // Assign default role (Customer) or specific role if provided
-    $role = $data['role'] ?? 'Customer';
+    // Assign default role (customer) or specific role if provided
+    $role = $data['role'] ?? 'customer';
     $user->assignRole($role);
 
     return $user;
