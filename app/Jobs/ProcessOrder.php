@@ -36,9 +36,17 @@ class ProcessOrder implements ShouldQueue
             'method' => $this->order->payment_method
         ]);
 
-        // 2. Adjust stock for each item (Currently we need OrderItems)
-        // For now, we adjust a placeholder or simulate
-        // In a real app, we would loop through $this->order->items
+        // 2. Adjust stock for each item
+        $this->order->load('items');
+        foreach ($this->order->items as $item) {
+            $inventoryService->adjustStock(
+                $item->product_id,
+                -$item->quantity, // Negative for deduction
+                "Order #{$this->order->order_number}",
+                $item->product_variant_id,
+                $this->order->user_id
+            );
+        }
 
         $this->order->update(['status' => 'confirmed']);
 

@@ -14,7 +14,7 @@ ComboProductController, UserDetailsController, BuyProductController,
 RazorpayController, ResetPasswordSmsController,
 PhoneNumberVerificationOtpController, ProductItemController,
 RoleController, ExcelExportController, ExcelImportController,
-UsersController
+UsersController, CartController, WishlistController
 };
 
 
@@ -43,6 +43,14 @@ Route::get('professions', [ProfessionController::class , 'index'])->name('profes
 Route::get('state_districts', [DistrictController::class , 'getDistrictByStateID'])->name('districts.getDistrictByStateID');
 Route::get('district_cities', [CityController::class , 'getCityByDistrictID'])->name('cities.getCityByDistrictID');
 Route::get('city_zones', [ZoneController::class , 'getZoneByCityID'])->name('zones.getZoneByCityID');
+
+// Cart Management (Guest & Authenticated)
+Route::get('cart', [CartController::class , 'index']);
+Route::post('cart', [CartController::class , 'store']);
+Route::put('cart/{itemId}', [CartController::class , 'update']);
+Route::delete('cart/{itemId}', [CartController::class , 'destroy']);
+Route::delete('cart-clear', [CartController::class , 'clear']);
+
 
 // --- 2. Protected Routes (Authenticated) ---
 Route::middleware('auth:sanctum')->group(function () {
@@ -117,8 +125,8 @@ Route::middleware('auth:sanctum')->group(function () {
         }
         );
 
-        // --- B. User/Distributor Specific ---
-        Route::middleware(['role:admin|operator|distributor'])->group(function () {
+        // --- B. User/Distributor/Customer Specific ---
+        Route::middleware(['role:admin|operator|distributor|customer'])->group(function () {
             Route::post('address', [AddressController::class , 'store']);
             Route::get('address/{address}', [AddressController::class , 'show']);
             Route::put('address/{id}', [AddressController::class , 'update']);
@@ -131,6 +139,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
             Route::post('user/BuyProduct', [BuyProductController::class , 'BuyProduct']);
             Route::post('payment/create-order', [RazorpayController::class , 'createOrder']);
+
+            // Wishlist Management
+            Route::get('wishlist', [WishlistController::class , 'index']);
+            Route::post('wishlist', [WishlistController::class , 'store']);
+            Route::delete('wishlist/{id}', [WishlistController::class , 'destroy']);
+
+            // Order Management
+            Route::get('orders', [OrderController::class , 'index']);
+            Route::get('orders/{id}', [OrderController::class , 'show']);
+            Route::get('orders/{id}/invoice', [OrderController::class , 'downloadInvoice']);
         }
         );
 

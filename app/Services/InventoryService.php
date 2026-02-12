@@ -13,7 +13,7 @@ class InventoryService extends BaseService
     parent::__construct($repository);
   }
 
-  public function adjustStock(int $productId, int $adjustment, string $reason, int $variantId = null)
+  public function adjustStock(int $productId, int $adjustment, string $reason, int $variantId = null, $userId = null)
   {
     if ($variantId) {
       $model = ProductVariant::findOrFail($variantId);
@@ -22,16 +22,23 @@ class InventoryService extends BaseService
       $model = Product::findOrFail($productId);
     }
 
-    $model->stock += $adjustment;
+    $model->stock_quantity += $adjustment;
     $model->save();
+
+    // Check for Low Stock (Requirement for Phase 2)
+    if ($model->manage_stock && $model->stock_quantity <= ($model->low_stock_threshold ?? 5)) {
+      $admins = \App\Models\User::role('admin')->get();
+      \Illuminate\Support\Facades\Notification::send($admins, new \App\Notifications\LowStockNotification($model));
+      \Illuminate\Support\Facades\Log::warning("Low stock alert for Product ID: {$productId}");
+    }
 
     return $this->repository->create([
       'product_id' => $productId,
       'variant_id' => $variantId,
       'adjustment' => $adjustment,
-      'new_stock' => $model->stock,
+      'new_stock' => $model->stock_quantity,
       'reason' => $reason,
-      'user_id' => auth()->id()
+      'user_id' => $userId ?? auth()->id()
     ]);
   }
 }

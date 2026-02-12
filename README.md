@@ -18,14 +18,22 @@ iMart is a robust, scalable Enterprise Resource Planning (ERP) and E-commerce ba
 
 ### 🛒 Order & Sales Flow
 - **Flexible Ordering**: Support for direct purchases and distributor-led orders.
+- **Cart & Wishlist**: Persistent cart for users/guests and wishlist management.
+- **Order Intelligence**: Automated tax/shipping calculation and stock deduction.
+- **Coupon System**: Discount management with validation logic.
 - **Payment Gateway**: Integrated with Razorpay.
 - **Address Management**: Multiple shipping and billing addresses per user.
 - **Order Tracking**: Status management from `pending` to `delivered`.
 
+### 📊 Reporting & Analytics
+- **PDF Invoices**: Auto-generated PDF invoices for orders.
+- **Excel Exports**: Bulk export for Products and Categories.
+- **Activity Logs**: detailed audit trails for core models (Product, Order, etc.).
+- **Financial Reporting**: Admin dashboards for financial overview.
+
 ### 💰 Financial System
 - **Wallet System**: Track balances and transaction history.
 - **Payout Requests**: Management of withdrawal requests for distributors/vendors.
-- **Financial Reporting**: Admin dashboards for financial overview.
 
 ### 📍 Location & Logistics
 - **Geographic Hierarchy**: Manage States, Districts, Cities, and Zones.

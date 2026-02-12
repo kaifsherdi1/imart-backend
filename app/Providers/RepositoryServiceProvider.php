@@ -39,7 +39,11 @@ PayoutRequestRepository,
 ComboRepositoryInterface,
 ComboRepository,
 UnitRepositoryInterface,
-UnitRepository
+UnitRepository,
+CartRepositoryInterface,
+CartRepository,
+WishlistRepositoryInterface,
+WishlistRepository
 };
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -73,6 +77,10 @@ class RepositoryServiceProvider extends ServiceProvider
         // Phase 5 Product Modules Bindings
         $this->app->bind(ComboRepositoryInterface::class , ComboRepository::class);
         $this->app->bind(UnitRepositoryInterface::class , UnitRepository::class);
+
+        // Core Commerce Bindings
+        $this->app->bind(CartRepositoryInterface::class , CartRepository::class);
+        $this->app->bind(WishlistRepositoryInterface::class , WishlistRepository::class);
     }
 
 

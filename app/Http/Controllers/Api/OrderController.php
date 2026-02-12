@@ -12,10 +12,12 @@ use OpenApi\Attributes as OA;
 class OrderController extends BaseController
 {
     protected $orderService;
+    protected $invoiceService;
 
-    public function __construct(OrderService $orderService)
+    public function __construct(OrderService $orderService, \App\Services\InvoiceService $invoiceService)
     {
         $this->orderService = $orderService;
+        $this->invoiceService = $invoiceService;
     }
 
     /**
@@ -135,7 +137,13 @@ class OrderController extends BaseController
             return $this->errorResponse('Order not found', Response::HTTP_NOT_FOUND);
         }
 
-        $pdf = Pdf::loadView('emails.orders.invoice', compact('order'));
+        // Check authorization: User can only download their own invoice (unless admin)
+        $user = request()->user();
+        if ($user->id !== $order->user_id && !$user->hasAnyRole(['admin', 'accountant', 'product_manager'])) { // simplified check
+            return $this->errorResponse('Unauthorized', Response::HTTP_FORBIDDEN);
+        }
+
+        $pdf = $this->invoiceService->generateInvoice($order);
         return $pdf->download("invoice-{$order->order_number}.pdf");
     }
 }
